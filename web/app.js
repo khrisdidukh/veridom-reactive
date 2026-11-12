@@ -1,6 +1,6 @@
 // Veridom Autopilot web app: watch a plan's loops live, or set up a new plan from a template.
 // Reads three chains directly over public RPC; writes only through the visitor's own wallet.
-import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+import { ethers } from "./vendor/ethers-6.13.4.min.js";
 import ABI from "./abi.js";
 import { TEMPLATES, buildRules, describeRules, DAY, humanDuration } from "./templates.js";
 

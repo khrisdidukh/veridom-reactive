@@ -78,6 +78,7 @@ await wait(11);
 
 // 3. Setup
 await go(`${APP}#setup`);
+await page.waitForSelector("#view-setup:not([hidden]) .tpl", { timeout: 60000 });
 await caption("Pick a template: a new house in Austrian stages, interior works, or one job with a deadline.");
 await page.click('label.tpl:has(input[value="interior"])');
 await wait(3);
@@ -150,6 +151,7 @@ if (planB) {
 
 // 8. How
 await go(`${APP}#how`, 2);
+await page.waitForSelector("#view-how:not([hidden])", { timeout: 60000 });
 await caption("The clock is a cron subscription the autopilot switches on only while a deadline or a warranty is running.");
 await wait(9);
 
