@@ -451,9 +451,13 @@ function renderTemplates() {
   const list = $("#template-list");
   list.replaceChildren(...Object.values(TEMPLATES).map((t, i) =>
     el("label", { class: "tpl" }, el("input", { type: "radio", name: "tpl", value: t.id, checked: i === 1 }), el("b", {}, t.name), el("span", {}, t.blurb))));
+  $("#f-ai").checked = !!Object.values(TEMPLATES)[1].useAi;
   const d = new Date(Date.now() + 86400000);
   $("#f-start").value = d.toISOString().slice(0, 10);
   if (CFG?.inspector) $("#f-ai-addr").value = CFG.inspector;
+  $("#setup-form").addEventListener("change", (e) => {
+    if (e.target.name === "tpl") $("#f-ai").checked = !!TEMPLATES[e.target.value].useAi;
+  });
   $("#setup-form").addEventListener("input", preview);
   $("#setup-form").addEventListener("change", preview);
   $("#setup-form").addEventListener("submit", createPlan);
@@ -487,7 +491,6 @@ function currentSetup() {
 function preview() {
   const s = currentSetup();
   $("#f-ai-addr-wrap").hidden = !s.ai;
-  if (document.activeElement?.name === "tpl") $("#f-ai").checked = !!s.t.useAi;
   const names = {};
   if (s.contractor) names[s.contractor.toLowerCase()] = "the contractor";
   if (s.supervisor) names[s.supervisor.toLowerCase()] = "the site supervisor";

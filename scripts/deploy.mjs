@@ -57,6 +57,7 @@ async function main() {
     deployer: me,
     chains,
     cronTopic,
+    inspector: wallet("inspector", null, { create: true }).address, // the demo AI inspector (inspector/)
     contracts: { journal: journal.address, autopilot: autopilot.address, vault: vault.address, gateway },
     fromBlocks: { journal: journal.block, reactive: autopilot.block, vault: vault.block },
     deployTxs: { journal: journal.tx, autopilot: autopilot.tx, vault: vault.tx, setTargets: setTargets.hash },

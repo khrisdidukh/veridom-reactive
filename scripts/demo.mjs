@@ -15,7 +15,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 import { ethers } from "ethers";
-import { ROOT, networkName, arg, loadDeployment, artifact, wallet, provider, send, sleep, log } from "./common.mjs";
+import { ROOT, networkName, arg, loadDeployment, saveDeployment, writeWebConfig, artifact, wallet, provider, send, sleep, log } from "./common.mjs";
 import { TEMPLATES, buildRules } from "../web/templates.js";
 
 const network = networkName();
@@ -36,7 +36,12 @@ const journalAs = (w) => new ethers.Contract(d.contracts.journal, journalAbi, w)
 const vault = new ethers.Contract(d.contracts.vault, vaultAbi, provider(V));
 const autopilot = new ethers.Contract(d.contracts.autopilot, autopilotAbi, provider(R));
 
-const run = { network, startedAt: new Date().toISOString(), steps: [] };
+const run = {
+  network,
+  startedAt: new Date().toISOString(),
+  roles: Object.fromEntries(Object.entries(roles).map(([k, w]) => [k, w.address])),
+  steps: [],
+};
 function note(step, extra = {}) {
   run.steps.push({ step, at: new Date().toISOString(), ...extra });
   fs.writeFileSync(path.join(ROOT, "deployments", `${network}-demo.json`), JSON.stringify(run, null, 2) + "\n");
@@ -85,7 +90,7 @@ async function waitVault(name, planId, pred = () => true, timeoutS = 900) {
   }
 }
 
-async function waitDecision(planId, what, timeoutS = 600) {
+async function waitDecision(planId, what, stage = null, timeoutS = 600) {
   const code = Number(await autopilot[`D_${what}`]());
   const p = provider(R);
   let from = (await p.getBlockNumber()) - 600;
@@ -93,8 +98,9 @@ async function waitDecision(planId, what, timeoutS = 600) {
   for (;;) {
     const head = await p.getBlockNumber();
     const evs = await autopilot.queryFilter(autopilot.filters.Decision(planId, code), Math.max(from, d.fromBlocks.reactive), head);
-    if (evs.length) {
-      const e = evs[evs.length - 1];
+    const hits = evs.filter((e) => stage === null || Number(e.args.stage) === stage);
+    if (hits.length) {
+      const e = hits[hits.length - 1];
       log(`   reactive: ${what} "${e.args.why}" ${R.explorer ? `${R.explorer}/tx/${e.transactionHash}` : e.transactionHash}`);
       return e;
     }
@@ -150,6 +156,9 @@ async function main() {
     warrantySeconds: 2n * MIN,
     cancelGraceSeconds: 10n * MIN,
   }), "Interior works (demo)");
+  d.featuredPlan = A.toString(); // the web app opens this plan first
+  saveDeployment(network, d);
+  writeWebConfig(network, d);
   const B = await createPlan("single", buildRules(TEMPLATES.single, {
     contractor: roles.contractor.address,
     supervisor: roles.supervisor.address,
@@ -177,7 +186,7 @@ async function main() {
   // Stage 0: AI + supervisor -> paid
   log("— stage 0: photo check, sign-off, payout");
   await ask(0, "wiring-rough-in.jpg", "stage0");
-  await waitDecision(A, "SIGNOFF");
+  await waitDecision(A, "SIGNOFF", 0);
   await signOff(A, 0);
   await waitVault("StagePaid", A, (e) => e.args.stage === 0n);
 
@@ -202,11 +211,11 @@ async function main() {
   note("openDispute", { plan: A.toString(), tx: rcD.hash });
   await waitVault("FrozenChanged", A, (e) => e.args.frozen === true);
   await ask(2, "wiring-rough-in.jpg", "stage2-wrong");
-  await waitDecision(A, "AI_REJECTED");
+  await waitDecision(A, "AI_REJECTED", 2);
   await ask(2, "screed.jpg", "stage2-right");
   await sleep(20_000);
   await signOff(A, 2);
-  await waitDecision(A, "STAGE_APPROVED");
+  await waitDecision(A, "STAGE_APPROVED", 2);
   log("   approved, but frozen: nothing is paid");
   await sleep(10_000);
   const rcR = await send("resolveDispute A", J, supervisorJ.resolveDispute(A, "edge repaired, checked on site"));

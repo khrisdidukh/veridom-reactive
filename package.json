@@ -15,7 +15,10 @@
     "inspector": "node inspector/inspector.mjs",
     "web": "node scripts/serve.mjs",
     "fund": "node scripts/fund.mjs",
-    "balances": "node scripts/fund.mjs"
+    "balances": "node scripts/fund.mjs",
+    "finish": "node scripts/finish-testnet.mjs",
+    "submission": "node scripts/submission.mjs",
+    "video": "node video/record.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.7.2",

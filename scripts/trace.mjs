@@ -165,6 +165,32 @@ async function main() {
   const mdPath = path.join(ROOT, "docs", network === "testnet" ? "TRANSACTIONS.md" : `TRANSACTIONS.${network}.md`);
   fs.writeFileSync(mdPath, md);
 
+  // ---- README block (testnet only): addresses and the first loop of each kind
+  if (network === "testnet") {
+    const seen = new Set();
+    const picks = full.filter((x) => {
+      const k = x.callbacks.map((c) => c.fn).join("+") + (x.origin.name === "Cron tick" ? "/cron" : "");
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    let block = `### Deployed on testnets\n\n| Contract | Chain | Address |\n|---|---|---|\n`;
+    block += `| PaymentAutopilot (reactive) | ${R.name} | [${d.contracts.autopilot}](${R.explorer}/address/${d.contracts.autopilot}) |\n`;
+    block += `| SiteJournal (origin) | ${J.name} | [${d.contracts.journal}](${J.explorer}/address/${d.contracts.journal}) |\n`;
+    block += `| EscrowVault (origin + destination) | ${V.name} | [${d.contracts.vault}](${V.explorer}/address/${d.contracts.vault}) |\n`;
+    block += `| AutopilotGateway (callback) | ${V.name} | [${d.contracts.gateway}](${V.explorer}/address/${d.contracts.gateway}) |\n\n`;
+    block += `### One loop of each kind\n\n| Origin event | Reactive tx (${R.name}) | Callback tx (${V.name}) | Result |\n|---|---|---|---|\n`;
+    for (const x of picks) {
+      for (const c of x.callbacks.filter((c) => c.tx)) {
+        block += `| ${x.origin.name} ${link(chainOf(x.origin.chain), x.origin.tx)} | ${link(R, x.reactiveTx)} | ${link(V, c.tx)} | \`${c.fn}\` → ${c.events.filter((e) => e !== "Ack").join(", ")} |\n`;
+      }
+    }
+    block += `\nAll ${loops.length} reactive transactions and ${full.length} full loops: [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md).\n`;
+    const readme = path.join(ROOT, "README.md");
+    const text = fs.readFileSync(readme, "utf8");
+    fs.writeFileSync(readme, text.replace(/<!-- DEPLOYMENT:START -->[\s\S]*<!-- DEPLOYMENT:END -->/, `<!-- DEPLOYMENT:START -->\n${block}<!-- DEPLOYMENT:END -->`));
+  }
+
   // ---- Snapshot for the web app (raw logs, so it can resume scanning from the snapshot blocks)
   const slim = (l) => ({ address: l.address, topics: l.topics, data: l.data, blockNumber: l.blockNumber, transactionHash: l.transactionHash, logIndex: l.logIndex, blockTimestamp: l.blockTimestamp });
   const snap = {

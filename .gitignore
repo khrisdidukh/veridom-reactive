@@ -12,3 +12,8 @@ inspector/.models/
 inspector/state*.json
 deployments/local*.json
 web/config.local.js
+inspector/evidence/local-*
+web/trace.local.json
+docs/TRANSACTIONS.local.md
+video/.rec-*/
+video/*.mp4

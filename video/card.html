@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #1c2933; color: #f8faf8; font-family: "Archivo", sans-serif;
+    display: grid; align-content: center; padding: 0 96px; box-sizing: border-box;
+  }
+  h1 { font-size: 64px; line-height: 1.02; margin: 0 0 24px; font-variation-settings: "wdth" 125; font-weight: 800; max-width: 18ch; }
+  p { font-size: 28px; line-height: 1.35; margin: 0 0 14px; max-width: 46ch; color: #d9e0e3; }
+  .bar { width: 120px; height: 10px; background: #e3a800; margin-bottom: 36px; }
+  .small { font-size: 22px; color: #b9c4c9; margin-top: 28px; }
+  ul { font-size: 28px; line-height: 1.5; margin: 0; padding-left: 1.1em; color: #d9e0e3; max-width: 46ch; }
+</style>
+</head>
+<body>
+  <div class="bar"></div>
+  <div id="c"></div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const c = document.getElementById("c");
+    const h = q.get("h"); if (h) { const e = document.createElement("h1"); e.textContent = h; c.append(e); }
+    for (const p of q.getAll("p")) { const e = document.createElement("p"); e.textContent = p; c.append(e); }
+    const li = q.getAll("li"); if (li.length) { const u = document.createElement("ul"); for (const t of li) { const e = document.createElement("li"); e.textContent = t; u.append(e); } c.append(u); }
+    const s = q.get("s"); if (s) { const e = document.createElement("p"); e.className = "small"; e.textContent = s; c.append(e); }
+  </script>
+</body>
+</html>

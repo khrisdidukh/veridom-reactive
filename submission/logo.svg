@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <rect width="480" height="480" rx="48" fill="#1C2933"/>
+  <path d="M96 318H384" stroke="#E3A800" stroke-width="22" stroke-linecap="round"/>
+  <path d="M138 318V200L240 126L342 200V318" fill="none" stroke="#E3A800" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="240" cy="246" r="46" fill="none" stroke="#F8FAF8" stroke-width="14"/>
+  <path d="M240 246V218M240 246L262 260" stroke="#F8FAF8" stroke-width="14" stroke-linecap="round"/>
+  <text x="240" y="400" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="40" fill="#F8FAF8">Autopilot</text>
+</svg>
