@@ -8,3 +8,7 @@ node_modules/
 web/dist/
 .DS_Store
 *.log
+inspector/.models/
+inspector/state*.json
+deployments/local*.json
+web/config.local.js

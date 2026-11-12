@@ -1,0 +1,24 @@
+{
+  "name": "veridom-autopilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Construction payments that run themselves: a Reactive Network autopilot for homeowners.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test",
+    "local": "node scripts/local-omni.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "demo": "node scripts/demo.mjs",
+    "trace": "node scripts/trace.mjs",
+    "inspector": "node inspector/inspector.mjs",
+    "web": "node scripts/serve.mjs",
+    "fund": "node scripts/fund.mjs",
+    "balances": "node scripts/fund.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.7.2",
+    "ethers": "6.13.4"
+  }
+}

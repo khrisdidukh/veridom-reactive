@@ -74,7 +74,7 @@ contract AutopilotTest is OmniSim {
         string[] memory titles = new string[](r.amounts.length);
         for (uint256 i = 0; i < titles.length; ++i) titles[i] = "stage";
         vm.prank(homeowner);
-        id = vault.createPlan{ value: total + 0.01 ether }(r, "Test house", titles, 0.01 ether);
+        id = vault.createPlan{ value: total + 0.01 ether }(r, "Test house", titles, new string[](0), 0.01 ether);
         relay();
     }
 
@@ -436,13 +436,13 @@ contract AutopilotTest is OmniSim {
         string[] memory titles = new string[](2);
         vm.startPrank(homeowner);
         vm.expectRevert(abi.encodeWithSelector(EscrowVault.WrongFunding.selector, 3.5 ether, 1 ether));
-        vault.createPlan{ value: 1 ether }(r, "x", titles, 0);
+        vault.createPlan{ value: 1 ether }(r, "x", titles, new string[](0), 0);
 
         r.deadlines[1] = r.deadlines[0];
         vm.expectRevert(
             abi.encodeWithSelector(EscrowVault.BadRules.selector, "deadlines must be in the future and increasing")
         );
-        vault.createPlan{ value: 3.5 ether }(r, "x", titles, 0);
+        vault.createPlan{ value: 3.5 ether }(r, "x", titles, new string[](0), 0);
         vm.stopPrank();
     }
 
@@ -498,6 +498,6 @@ contract AutopilotTest is OmniSim {
         string[] memory titles = new string[](1);
         vm.prank(homeowner);
         vm.expectRevert(EscrowVault.TooManyActivePlans.selector);
-        vault.createPlan{ value: 1.5 ether }(r, "x", titles, 0);
+        vault.createPlan{ value: 1.5 ether }(r, "x", titles, new string[](0), 0);
     }
 }

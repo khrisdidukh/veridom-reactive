@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Veridom Autopilot architecture</title>
+  <desc id="d">Site journal and escrow vault on Base Sepolia emit events. The PaymentAutopilot reactive contract on Reactive Network subscribes to them and to the network cron, decides, and sends callbacks through the callback proxy to the AutopilotGateway, which moves money in the vault. An off-chain AI inspector reads inspection requests from the journal and posts verdicts back.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1C2933"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2E7A57"/></marker>
+    <marker id="y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E3A800"/></marker>
+  </defs>
+  <rect width="960" height="600" fill="#F8FAF8"/>
+
+  <!-- Base Sepolia panel -->
+  <rect x="16" y="16" width="452" height="568" rx="6" fill="#EEF1EE" stroke="#C8D0CC"/>
+  <text x="32" y="44" font-size="17" font-weight="700" fill="#1C2933">Base Sepolia</text>
+  <text x="32" y="63" font-size="12" fill="#44535D">where people act and where the money is</text>
+
+  <!-- Reactive panel -->
+  <rect x="500" y="16" width="444" height="568" rx="6" fill="#1C2933"/>
+  <text x="516" y="44" font-size="17" font-weight="700" fill="#F8FAF8">Reactive Network (Lasna)</text>
+  <text x="516" y="63" font-size="12" fill="#B9C4C9">where the decisions are made, without a server</text>
+
+  <!-- People -->
+  <text x="40" y="86" font-size="12" fill="#44535D">Supervisor signs off · contractor sends photos</text>
+  <text x="40" y="101" font-size="12" fill="#44535D">either party can dispute · both sign the handover</text>
+
+  <!-- Site journal -->
+  <rect x="40" y="128" width="210" height="122" rx="4" fill="#F8FAF8" stroke="#1C2933" stroke-width="2"/>
+  <text x="54" y="153" font-size="15" font-weight="700" fill="#1C2933">SiteJournal</text>
+  <text x="54" y="171" font-size="11.5" fill="#44535D">origin: public site log, no money</text>
+  <text x="54" y="193" font-size="11.5" fill="#1C2933">StageConfirmed, AiVerdict</text>
+  <text x="54" y="210" font-size="11.5" fill="#1C2933">DisputeOpened / Resolved</text>
+  <text x="54" y="227" font-size="11.5" fill="#1C2933">HandoverSigned, Defect…</text>
+  <text x="54" y="244" font-size="11.5" fill="#44535D">InspectionRequested</text>
+
+  <!-- AI inspector -->
+  <rect x="282" y="128" width="168" height="122" rx="4" fill="#F8FAF8" stroke="#7D888E" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="296" y="153" font-size="15" font-weight="700" fill="#1C2933">AI inspector</text>
+  <text x="296" y="171" font-size="11.5" fill="#44535D">off-chain service</text>
+  <text x="296" y="193" font-size="11.5" fill="#1C2933">CLIP neural network</text>
+  <text x="296" y="210" font-size="11.5" fill="#1C2933">scores the site photo</text>
+  <text x="296" y="227" font-size="11.5" fill="#1C2933">against every stage</text>
+  <path d="M250 238 H280" stroke="#1C2933" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M282 196 H252" stroke="#1C2933" stroke-width="1.5" marker-end="url(#a)"/>
+  
+
+  <!-- Vault + gateway -->
+  <text x="40" y="318" font-size="12" fill="#44535D">Homeowner funds the plan once</text>
+  <rect x="40" y="328" width="210" height="122" rx="4" fill="#F8FAF8" stroke="#1C2933" stroke-width="2"/>
+  <text x="54" y="353" font-size="15" font-weight="700" fill="#1C2933">EscrowVault</text>
+  <text x="54" y="371" font-size="11.5" fill="#44535D">holds the money, checks invariants</text>
+  <text x="54" y="393" font-size="11.5" fill="#1C2933">PlanCreated (the rules)</text>
+  <text x="54" y="410" font-size="11.5" fill="#1C2933">Ack (payment landed)</text>
+  <text x="54" y="427" font-size="11.5" fill="#1C2933">StagePaid, PlanCancelled…</text>
+  <text x="54" y="444" font-size="11.5" fill="#44535D">escape hatch: 2-party settlement</text>
+
+  <rect x="282" y="348" width="168" height="84" rx="4" fill="#D6E9DF" stroke="#2E7A57" stroke-width="2"/>
+  <text x="296" y="373" font-size="15" font-weight="700" fill="#1C2933">AutopilotGateway</text>
+  <text x="296" y="391" font-size="11.5" fill="#1C2933">callback contract</text>
+  <text x="296" y="408" font-size="11.5" fill="#44535D">only the proxy, only from</text>
+  <text x="296" y="423" font-size="11.5" fill="#44535D">our autopilot; pays the fees</text>
+  <path d="M282 390 H252" stroke="#2E7A57" stroke-width="2.5" marker-end="url(#g)"/>
+
+  <rect x="282" y="496" width="168" height="58" rx="4" fill="#F8FAF8" stroke="#7D888E"/>
+  <text x="296" y="520" font-size="13" font-weight="700" fill="#1C2933">Callback proxy</text>
+  <text x="296" y="538" font-size="11" fill="#44535D">Reactive’s, on Base Sepolia</text>
+  <path d="M366 496 V434" stroke="#2E7A57" stroke-width="2.5" marker-end="url(#g)"/>
+
+  <!-- Autopilot -->
+  <rect x="532" y="104" width="380" height="300" rx="4" fill="#F8FAF8" stroke="#E3A800" stroke-width="3"/>
+  <text x="550" y="133" font-size="16" font-weight="800" fill="#1C2933">PaymentAutopilot</text>
+  <text x="550" y="151" font-size="11.5" fill="#44535D">reactive contract; react() is called by the system contract</text>
+  <g font-size="12.5" fill="#1C2933">
+    <text x="550" y="181">Mirrors each plan’s rules from PlanCreated</text>
+    <text x="550" y="204">Collects sign-offs: supervisor, and the AI if required</text>
+    <text x="550" y="227">Pays stages in order, minus the late penalty</text>
+    <text x="550" y="250">Dispute: freezes, then pushes deadlines back</text>
+    <text x="550" y="273">Handover by both parties starts the warranty</text>
+    <text x="550" y="296">Holds the retention while a defect is open</text>
+    <text x="550" y="319">Retries any payment the vault did not confirm</text>
+    <text x="550" y="342">Cancels and refunds after a missed deadline</text>
+  </g>
+  <text x="550" y="378" font-size="11.5" fill="#44535D">Every decision is an on-chain Decision event that</text>
+  <text x="550" y="394" font-size="11.5" fill="#44535D">carries the origin chain and transaction hash.</text>
+
+  <!-- Cron -->
+  <rect x="700" y="476" width="230" height="76" rx="4" fill="#2A3A46" stroke="#7D888E"/>
+  <text x="716" y="502" font-size="13" font-weight="700" fill="#F8FAF8">Network cron</text>
+  <text x="716" y="520" font-size="11" fill="#B9C4C9">Cron10 ticks from 0x…fffFfF</text>
+  <text x="716" y="537" font-size="11" fill="#B9C4C9">subscribed only while a timer runs</text>
+  <path d="M880 476 V408" stroke="#E3A800" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#y)"/>
+
+  <!-- Event arrows into the autopilot -->
+  <path d="M232 128 C 232 114, 240 114, 256 114 H 490 C 515 114, 515 176, 528 176" fill="none" stroke="#E3A800" stroke-width="2.5" marker-end="url(#y)"/>
+  <text x="372" y="108" font-size="11.5" fill="#1C2933">7 journal events</text>
+  <path d="M232 328 C 232 300, 240 296, 256 296 H 528" fill="none" stroke="#E3A800" stroke-width="2.5" marker-end="url(#y)"/>
+  <text x="300" y="289" font-size="11.5" fill="#1C2933">vault events: PlanCreated, Ack</text>
+
+  <!-- Callbacks out -->
+  <path d="M600 404 C 600 470, 520 525, 452 525" fill="none" stroke="#2E7A57" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="614" y="432" font-size="11.5" fill="#F8FAF8">callbacks: release, cancel, flagOverdue,</text>
+  <text x="614" y="449" font-size="11.5" fill="#F8FAF8">setFrozen, startWarranty, releaseRetention</text>
+</svg>

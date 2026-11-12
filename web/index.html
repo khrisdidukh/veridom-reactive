@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veridom Autopilot</title>
+  <meta name="description" content="Construction payments that run themselves. Set the rules once; a Reactive Network contract pays each stage, applies late penalties, freezes on disputes and releases the retention after the warranty.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231C2933'/%3E%3Cpath d='M6 22h20M9 22V12l7-5 7 5v10' stroke='%23E3A800' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">
+      <span class="brand-name">Veridom Autopilot</span>
+      <span class="brand-line">Construction payments that run themselves</span>
+    </a>
+    <nav class="views" aria-label="Views">
+      <a href="#watch" data-view="watch">Watch a plan</a>
+      <a href="#setup" data-view="setup">Set up a plan</a>
+      <a href="#how" data-view="how">How it works</a>
+    </nav>
+    <div class="wallet">
+      <span id="net" class="net"></span>
+      <button id="connect" class="btn ghost" type="button">Connect wallet</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- WATCH -->
+    <section id="view-watch" class="view" hidden>
+      <div class="plan-pick">
+        <label for="plan-id">Plan</label>
+        <select id="plan-id"></select>
+        <span id="sync" class="sync" aria-live="polite"></span>
+      </div>
+
+      <div id="plan-empty" class="empty" hidden>
+        <p>No plans on this deployment yet.</p>
+        <p><a href="#setup">Set up the first one</a>: pick a template, fill in who builds and who signs off, and fund it.</p>
+      </div>
+
+      <article id="plan" hidden>
+        <div class="plan-head">
+          <h1 id="plan-name"></h1>
+          <p id="plan-status" class="status-line"></p>
+        </div>
+
+        <dl class="money">
+          <div><dt>Held in escrow</dt><dd id="m-held"></dd></div>
+          <div><dt>Paid to the contractor</dt><dd id="m-paid"></dd></div>
+          <div><dt>Returned to the homeowner</dt><dd id="m-back"></dd></div>
+        </dl>
+
+        <h2>Schedule</h2>
+        <div id="board" class="board" role="table" aria-label="Stages"></div>
+
+        <h2>Every loop, on-chain</h2>
+        <p class="lede">Each row is one reactive transaction on Reactive Network: the event that woke the autopilot, what it decided, and the callback it sent to the vault.</p>
+        <div class="trail-wrap">
+          <table id="trail" class="trail">
+            <thead><tr><th scope="col">Event</th><th scope="col">Autopilot on Reactive Network</th><th scope="col">Callback to the vault</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <h2>Parties</h2>
+        <dl id="parties" class="parties"></dl>
+
+        <section id="actions" class="actions" hidden>
+          <h2>Your actions</h2>
+          <p id="actions-who" class="lede"></p>
+          <div id="actions-list" class="action-list"></div>
+        </section>
+      </article>
+    </section>
+
+    <!-- SETUP -->
+    <section id="view-setup" class="view" hidden>
+      <h1>Set up a plan</h1>
+      <p class="lede">Pick what you are building, say who builds and who signs off, and fund it once. After that nobody has to press anything: the autopilot on Reactive Network pays each stage when it is signed off, keeps every deadline, and stops when there is a dispute.</p>
+
+      <form id="setup-form" class="setup" novalidate>
+        <fieldset class="templates">
+          <legend>What are you building?</legend>
+          <div id="template-list"></div>
+        </fieldset>
+
+        <fieldset class="fields">
+          <legend>Who and how much</legend>
+          <label>Plan name <input id="f-name" required maxlength="80" value="Our house"></label>
+          <label>Contractor’s address <input id="f-contractor" required placeholder="0x…" spellcheck="false" autocomplete="off"></label>
+          <label>Site supervisor’s address <span class="hint">confirms each stage on site</span>
+            <input id="f-supervisor" required placeholder="0x…" spellcheck="false" autocomplete="off"></label>
+          <label class="check"><input id="f-ai" type="checkbox"> Also require the AI inspector to approve site photos</label>
+          <label id="f-ai-addr-wrap">AI inspector’s address <input id="f-ai-addr" placeholder="0x…" spellcheck="false" autocomplete="off"></label>
+          <label>Total budget, in ETH <input id="f-total" type="number" min="0.0001" step="0.0001" value="0.01" required></label>
+          <label>Work starts <input id="f-start" type="date" required></label>
+          <label class="check"><input id="f-demo" type="checkbox"> Demo time: one day lasts one minute</label>
+        </fieldset>
+
+        <section class="preview" aria-live="polite">
+          <h2>Your rules, in plain words</h2>
+          <ol id="rules-preview"></ol>
+          <p id="setup-total" class="total"></p>
+          <button id="create" class="btn" type="submit">Fund the plan and switch on the autopilot</button>
+          <p id="setup-msg" class="msg" role="status"></p>
+        </section>
+      </form>
+    </section>
+
+    <!-- HOW -->
+    <section id="view-how" class="view" hidden>
+      <h1>How it works</h1>
+      <div class="how">
+        <img src="architecture.svg" alt="Site journal and escrow vault on Base Sepolia send events to the autopilot on Reactive Network, which sends callbacks back to the vault through its gateway.">
+        <ol class="how-steps">
+          <li><b>You fund a plan</b> on the escrow vault. The vault announces the rules in a <code>PlanCreated</code> event.</li>
+          <li><b>The autopilot copies the rules</b> on Reactive Network the moment that event appears. From here on it is the only one who can order a payout.</li>
+          <li><b>People write to the site journal</b>: the supervisor signs off a stage, the AI inspector rates the photos, someone opens a dispute, both sign the handover.</li>
+          <li><b>The autopilot decides</b>: are all sign-offs in? Is the stage late, and by how much? Is a dispute open? It then sends a callback to the vault: pay, refund, freeze, release the retention.</li>
+          <li><b>The clock runs itself.</b> While a deadline or a warranty is pending, the autopilot subscribes to Reactive Network’s cron and checks the time; when nothing is pending, it unsubscribes and costs nothing.</li>
+          <li><b>The vault confirms</b> each payment with an <code>Ack</code> event. The autopilot listens for it and sends again if it never comes.</li>
+        </ol>
+      </div>
+      <p class="lede">Source code, addresses and transactions: <a id="repo-link" href="https://github.com/khrisdidukh/veridom-reactive">github.com/khrisdidukh/veridom-reactive</a></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Testnet only. Veridom Autopilot is part of <a href="https://veridom.space">Veridom</a>, a house-building control app. Built for the Reactive Omni Buildathon.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

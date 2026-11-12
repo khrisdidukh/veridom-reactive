@@ -60,7 +60,9 @@ contract EscrowVault {
     event PlanCreated(
         uint256 indexed planId, address indexed homeowner, address indexed contractor, AutopilotTypes.Rules rules
     );
-    event PlanLabels(uint256 indexed planId, string name, string[] stageTitles);
+    /// @notice Human-readable labels. `aiChecks` describe what a site photo of each stage should show
+    ///         (read by the AI inspector; empty when the plan does not use one).
+    event PlanLabels(uint256 indexed planId, string name, string[] stageTitles, string[] aiChecks);
     /// @notice Acknowledges a money action. The autopilot listens for it and retries until it arrives.
     event Ack(uint256 indexed planId, uint8 indexed action, uint8 stage);
     event StagePaid(
@@ -114,9 +116,11 @@ contract EscrowVault {
         AutopilotTypes.Rules calldata rules,
         string calldata name,
         string[] calldata stageTitles,
+        string[] calldata aiChecks,
         uint256 gasBudget
     ) external payable returns (uint256 planId) {
         uint256 total = _validate(rules, stageTitles.length);
+        if (aiChecks.length != 0 && aiChecks.length != stageTitles.length) revert BadRules("one AI check per stage");
         if (msg.value != total + gasBudget) revert WrongFunding(total + gasBudget, msg.value);
 
         if (activePlans >= MAX_ACTIVE_PLANS) revert TooManyActivePlans();
@@ -138,7 +142,7 @@ contract EscrowVault {
         }
 
         emit PlanCreated(planId, msg.sender, rules.contractor, rules);
-        emit PlanLabels(planId, name, stageTitles);
+        emit PlanLabels(planId, name, stageTitles, aiChecks);
     }
 
     function _validate(AutopilotTypes.Rules calldata r, uint256 titles) internal view returns (uint256 total) {
