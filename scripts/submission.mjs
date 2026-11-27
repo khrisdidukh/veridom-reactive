@@ -10,18 +10,29 @@ let d;
 try {
   d = loadDeployment(network);
 } catch {
-  const c = (name, explorer) => ({ name, chainId: "", explorer });
-  d = { chains: { reactive: c("Reactive Lasna", ""), journal: c("Base Sepolia", ""), vault: c("Base Sepolia", "") }, contracts: { autopilot: PENDING, journal: PENDING, vault: PENDING, gateway: PENDING } };
+  const c = (name, chainId) => ({ name, chainId, explorer: "" });
+  d = { pending: true, chains: { reactive: c("Reactive Lasna", 5318007), journal: c("Base Sepolia", 84532), vault: c("Base Sepolia", 84532) }, contracts: { autopilot: PENDING, journal: PENDING, vault: PENDING, gateway: PENDING } };
 }
+// AI verdicts of this network's run (inspector/evidence/<network>-plan<id>-stage<n>-*.json), in time order.
+const evDir = path.join(ROOT, "inspector", "evidence");
+const verdicts = (fs.existsSync(evDir) ? fs.readdirSync(evDir) : [])
+  .filter((f) => f.startsWith(`${network}-`) && f.endsWith(".json"))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(evDir, f), "utf8")))
+  .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+const okPct = verdicts.filter((v) => v.approved).map((v) => `${Math.round(v.confidenceBps / 100)} %`);
+const rejected = verdicts.find((v) => !v.approved);
+const aiLine = okPct.length && rejected
+  ? `In the testnet run the model approved the right photos (${okPct.join(", ")}) and rejected ${rejected.photoUrl.split("/").pop()} submitted as "${rejected.stageTitle}".`
+  : `In the local run the model approved the right photos (99 %, 74 %, 97 %) and rejected a wiring photo submitted as "Screed poured".`;
 const tracePath = path.join(ROOT, "web", `trace.${network}.json`);
 const trace = fs.existsSync(tracePath) ? JSON.parse(fs.readFileSync(tracePath, "utf8")) : { loops: [] };
 const out = arg("out", path.join(ROOT, "submission", "veridom-reactive-submission.md"));
-const video = arg("video", "<paste the YouTube link of video/veridom-autopilot.mp4 here>");
+const video = arg("video", "(pending: YouTube link, added after upload)");
 const { reactive: R, journal: J, vault: V } = d.chains;
 const repo = "https://github.com/khrisdidukh/veridom-reactive";
 const app = "https://khrisdidukh.github.io/veridom-reactive/";
 const tx = (c, h) => (c.explorer ? `${c.explorer}/tx/${h}` : h);
-const addr = (c, a) => (c.explorer ? `${c.explorer}/address/${a}` : a);
+const addr = (c, a) => (d.pending ? "" : c.explorer ? ` — ${c.explorer}/address/${a}` : "");
 const chainByName = (n) => [R, J, V].find((c) => c.name === n) ?? R;
 
 // One loop of each kind, in story order.
@@ -74,15 +85,15 @@ Construction payments that run themselves. A homeowner sets the rules once; a re
 ## Deployed contract addresses
 | Contract | Chain | Address |
 |---|---|---|
-| PaymentAutopilot (reactive contract) | ${R.name} (${R.chainId}) | ${d.contracts.autopilot} — ${addr(R, d.contracts.autopilot)} |
-| SiteJournal (origin) | ${J.name} (${J.chainId}) | ${d.contracts.journal} — ${addr(J, d.contracts.journal)} |
-| EscrowVault (origin + destination) | ${V.name} (${V.chainId}) | ${d.contracts.vault} — ${addr(V, d.contracts.vault)} |
-| AutopilotGateway (callback contract) | ${V.name} (${V.chainId}) | ${d.contracts.gateway} — ${addr(V, d.contracts.gateway)} |
+| PaymentAutopilot (reactive contract) | ${R.name} (${R.chainId}) | ${d.contracts.autopilot}${addr(R, d.contracts.autopilot)} |
+| SiteJournal (origin) | ${J.name} (${J.chainId}) | ${d.contracts.journal}${addr(J, d.contracts.journal)} |
+| EscrowVault (origin + destination) | ${V.name} (${V.chainId}) | ${d.contracts.vault}${addr(V, d.contracts.vault)} |
+| AutopilotGateway (callback contract) | ${V.name} (${V.chainId}) | ${d.contracts.gateway}${addr(V, d.contracts.gateway)} |
 
 ## Transaction hashes: the full loop (origin event → reactive transaction → callback)
-${loopLines || "(run npm run demo and npm run trace first)"}
+${loopLines ? `${loopLines}
 
-All ${trace.loops.length} reactive transactions and ${fullCount} full loops are listed in docs/TRANSACTIONS.md. Each callback there is matched exactly: the payload the reactive transaction requested equals the payload the callback proxy delivered.
+All ${trace.loops.length} reactive transactions and ${fullCount} full loops are listed in docs/TRANSACTIONS.md. Each callback there is matched exactly: the payload the reactive transaction requested equals the payload the callback proxy delivered.` : PENDING}
 
 ## Details (BUIDL description)
 
@@ -106,7 +117,7 @@ Veridom Autopilot turns those rules into a reactive contract. The homeowner pick
 - **Traceable.** Each decision is a \`Decision\` event on Reactive Network with a plain-language reason and the origin chain and transaction hash. The web app shows every loop as event → reactive transaction → callback, with explorer links.
 
 ### Reactive Meets AI
-The contractor posts a photo request to the site journal. An inspector service runs CLIP (Xenova/clip-vit-base-patch32, locally through ONNX Runtime, no API key) and scores the photo against each stage description of the plan and against distractors, then posts its verdict and the hash of the full scores on-chain. The autopilot counts it as a sign-off only if it comes from the plan's inspector address with enough confidence; a later rejection withdraws an earlier approval. In the demo the model approves the right photos (99 %, 74 %, 97 %) and rejects a wiring photo submitted as "screed poured".
+The contractor posts a photo request to the site journal. An inspector service runs CLIP (Xenova/clip-vit-base-patch32, locally through ONNX Runtime, no API key) and scores the photo against each stage description of the plan and against distractors, then posts its verdict and the hash of the full scores on-chain. The autopilot counts it as a sign-off only if it comes from the plan's inspector address with enough confidence; a later rejection withdraws an earlier approval. ${aiLine}
 
 ### Craft
 - 27 Foundry tests on a small Omni simulator (system contract that only emits events, callback proxy that injects the sender, cron ticks), including retries without double payment, forged callbacks, and the 900,000-gas cap of a reactive transaction (worst case measured ≈ 600k).
@@ -122,6 +133,12 @@ Solidity 0.8.30, Foundry, reactive-lib-omni, Reactive Lasna, Base Sepolia, ether
 
 ## Team
 Khrystyna Didukh — founder of Veridom (veridom.space), Vienna. GitHub: khrisdidukh. Solo entry.
+
+## Other form fields (if shown)
+- Category / tags: Infrastructure, DeFi automation, AI, Real-world payments
+- Is this an AI agent? No: a reactive contract with an AI model (CLIP) inside the loop
+- Project website: ${app}
+- Social: https://x.com/KhDidukh · https://www.linkedin.com/in/khrystynadidukh358
 
 ## How to test (for judges)
 1. Open ${app}, pick plan ${trace.loops[0]?.plan ?? 1} and look at the schedule and the loop table (explorer links in every row).

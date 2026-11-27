@@ -105,7 +105,10 @@ async function handle(ev) {
 
 async function main() {
   log(`AI inspector ${me.address} on ${journalChain.name}, model ${MODEL}`);
-  let from = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, "utf8")).next : d.fromBlocks.journal;
+  // The saved position only counts for the same journal deployment (a redeploy starts from its own block).
+  let saved = null;
+  try { saved = JSON.parse(fs.readFileSync(STATE, "utf8")); } catch {}
+  let from = saved && saved.journal === d.contracts.journal && saved.next >= d.fromBlocks.journal ? saved.next : d.fromBlocks.journal;
   for (;;) {
     const head = await provider(journalChain).getBlockNumber();
     while (from <= head) {
@@ -113,7 +116,7 @@ async function main() {
       const events = await journal.queryFilter(journal.filters.InspectionRequested(), from, to);
       for (const ev of events) await handle(ev);
       from = to + 1;
-      fs.writeFileSync(STATE, JSON.stringify({ next: from }));
+      fs.writeFileSync(STATE, JSON.stringify({ journal: d.contracts.journal, next: from }));
     }
     if (once) return;
     await sleep(2000);

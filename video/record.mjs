@@ -1,4 +1,5 @@
-// Records the demo video (1280x720, captions burned in) from the live web app and block explorers.
+// Records the demo video (1080p: every page laid out as 1280x720 and rendered at 1.5x zoom, captions burned in) from the live web app and block explorers.
+// Writes video/veridom-autopilot.mp4 (1080p) and video/veridom-autopilot-small.mp4 (under 10 MB).
 // Prerequisites: a finished `npm run demo` and `npm run trace` for the network, and `npm run web` running.
 // Usage: node video/record.mjs --network testnet   ->  video/veridom-autopilot.mp4
 import fs from "node:fs";
@@ -32,7 +33,14 @@ const evidence = fs.readdirSync(evidenceDir).filter((f) => f.startsWith(`${netwo
 
 const browser = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } : undefined });
 const tmp = fs.mkdtempSync(path.join(ROOT, "video", ".rec-"));
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: tmp, size: { width: 1280, height: 720 } }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: tmp, size: { width: 1920, height: 1080 } } });
+// Screencasts ignore deviceScaleFactor, so pages are zoomed instead: a 1280x720 layout, sharp at 1080p.
+const ZOOM = "1.5";
+await ctx.addInitScript((z) => {
+  const set = () => { if (document.documentElement) document.documentElement.style.zoom = z; };
+  set();
+  document.addEventListener("DOMContentLoaded", set);
+}, ZOOM);
 const page = await ctx.newPage();
 const wait = (s) => page.waitForTimeout(s * 1000);
 
@@ -50,8 +58,13 @@ async function caption(text) {
   }, text);
 }
 
+async function zoom() {
+  await page.evaluate((z) => { document.documentElement.style.zoom = z; }, ZOOM).catch(() => {});
+}
+
 async function go(url, settle = 1.5) {
   await page.goto(url, { waitUntil: "networkidle", timeout: 90000 }).catch(() => {});
+  await zoom();
   await wait(settle);
 }
 
@@ -134,6 +147,7 @@ if (wrong && right) {
     <h1>AI inspector: CLIP checks the site photo</h1><p>Stage “${right.stageTitle}”: the model compares the photo with every stage of the plan and with distractors.</p>
     <div class="g"><div class="c"><img src="${img(wrong.photoUrl)}"><div class="v no">Rejected</div><div class="s">best match: “${wrong.best}”<br>confidence for this stage: ${(wrong.confidenceBps / 100).toFixed(1)} %</div></div>
     <div class="c"><img src="${img(right.photoUrl)}"><div class="v ok">Approved</div><div class="s">best match: “${right.best}”<br>confidence: ${(right.confidenceBps / 100).toFixed(1)} %</div></div></div></body></html>`);
+  await zoom();
   await wait(2);
   await caption("Reactive Meets AI: a wrong photo is rejected; the right one counts as a sign-off, next to the supervisor's.");
   await wait(9);
@@ -163,7 +177,15 @@ await wait(7);
 await ctx.close();
 await browser.close();
 const webm = fs.readdirSync(tmp).find((f) => f.endsWith(".webm"));
-execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(tmp, webm), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", "-preset", "medium", "-r", "30", "-movflags", "+faststart", OUT]);
+const src = path.join(tmp, webm);
+const vf = ["-vf", "scale=1920:1080:flags=lanczos,setsar=1"];
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, ...vf, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "medium", "-r", "30", "-movflags", "+faststart", OUT]);
+const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", OUT]).toString().trim());
+// Small copy: two-pass-free bitrate target so it stays under 10 MB (9.2 MB budget, no audio track).
+const SMALL = OUT.replace(/\.mp4$/, "-small.mp4");
+const kbps = Math.max(250, Math.floor((9.2 * 8 * 1024) / dur));
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, ...vf, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", `${kbps}k`, "-maxrate", `${kbps}k`, "-bufsize", `${kbps * 2}k`, "-preset", "slow", "-r", "30", "-movflags", "+faststart", SMALL]);
 fs.rmSync(tmp, { recursive: true, force: true });
-const dur = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", OUT]).toString().trim();
-console.log(`${OUT}  ${Number(dur).toFixed(1)} s`);
+const mb = (f) => (fs.statSync(f).size / 1048576).toFixed(1);
+console.log(`${OUT}  ${dur.toFixed(1)} s  ${mb(OUT)} MB`);
+console.log(`${SMALL}  ${mb(SMALL)} MB`);

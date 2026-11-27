@@ -121,11 +121,18 @@ npm run demo -- --network local              # the scripted story below, about 1
 npm run web                                  # http://localhost:5173/?network=local
 ```
 
-**Deploy to testnets yourself.** Put a testnet-only private key in `keys/deployer.key` (git-ignored),
-get Sepolia ETH, then:
+**Deploy to testnets yourself.** Put a testnet-only private key in `keys/deployer.key` (git-ignored)
+and send it about 0.05 testnet ETH (Ethereum Sepolia, Base Sepolia, or both). Then one command does
+everything below, skipping steps that are already done:
 
 ```bash
-npm run fund -- --react 0.15 --bridge 0.05   # SepETH -> lREACT (Reactive faucet) and -> Base Sepolia
+npm run finish     # lREACT + Base Sepolia funding, deploy, demo with the AI inspector, trace, video, submission text
+```
+
+or step by step:
+
+```bash
+npm run fund -- --react 0.04 --bridge 0.01   # SepETH -> lREACT (Reactive faucet, 1 ETH = 100 lREACT) and -> Base Sepolia
 npm run deploy -- --network testnet          # journal + vault on Base Sepolia, autopilot on Lasna
 npm run demo -- --network testnet            # starts the AI inspector and runs the story
 npm run trace -- --network testnet           # proves every loop and writes docs/TRANSACTIONS.md

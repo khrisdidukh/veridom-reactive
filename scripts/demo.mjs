@@ -52,7 +52,7 @@ async function fundRoles() {
   // Gas money on the journal chain for every role; escrow money on the vault chain for the homeowner.
   const plan = [];
   for (const r of Object.keys(roles)) plan.push([J, r, "0.0008"]);
-  plan.push([V, "homeowner", "0.012"]);
+  plan.push([V, "homeowner", "0.0048"]); // plans A + B + their gas budgets, with a margin
   const merged = new Map();
   for (const [chain, r, amt] of plan) {
     const k = `${chain.chainId}:${r}`;
@@ -148,7 +148,7 @@ async function main() {
     contractor: roles.contractor.address,
     supervisor: roles.supervisor.address,
     aiInspector: roles.inspector.address,
-    totalWei: ethers.parseEther("0.006"),
+    totalWei: ethers.parseEther("0.003"),
     start: now,
     stageSeconds: [5n * MIN, 8n * MIN, 12n * MIN],
     daySeconds: 60, // one "day" = one minute
@@ -162,7 +162,7 @@ async function main() {
   const B = await createPlan("single", buildRules(TEMPLATES.single, {
     contractor: roles.contractor.address,
     supervisor: roles.supervisor.address,
-    totalWei: ethers.parseEther("0.001"),
+    totalWei: ethers.parseEther("0.0005"),
     start: now,
     stageSeconds: [150n],
     daySeconds: 60,
