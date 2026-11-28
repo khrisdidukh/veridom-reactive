@@ -55,6 +55,7 @@ const loopLines = picked.map((l, i) => {
 }).join("\n");
 
 const fullCount = trace.loops.filter((x) => x.callbacks.some((c) => c.tx)).length;
+const cbCount = trace.loops.reduce((n, x) => n + x.callbacks.filter((c) => c.tx).length, 0);
 
 const md = `# Veridom Autopilot — DoraHacks BUIDL submission (ready to paste)
 
@@ -93,7 +94,7 @@ Construction payments that run themselves. A homeowner sets the rules once; a re
 ## Transaction hashes: the full loop (origin event → reactive transaction → callback)
 ${loopLines ? `${loopLines}
 
-All ${trace.loops.length} reactive transactions and ${fullCount} full loops are listed in docs/TRANSACTIONS.md. Each callback there is matched exactly: the payload the reactive transaction requested equals the payload the callback proxy delivered.` : PENDING}
+All ${trace.loops.length} reactive transactions and ${fullCount} full loops (${cbCount} callbacks) are listed in docs/TRANSACTIONS.md. Each callback there is matched exactly: the payload the reactive transaction requested equals the payload the callback proxy delivered.` : PENDING}
 
 ## Details (BUIDL description)
 

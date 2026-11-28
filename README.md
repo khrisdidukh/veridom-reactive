@@ -14,7 +14,29 @@ Built for the Reactive Omni Buildathon, track **Set It and Forget It**, with an 
 - Demo video (under 3 minutes): see the BUIDL page
 
 <!-- DEPLOYMENT:START -->
-_Deployed addresses and the transaction table are filled in by `npm run trace` after the testnet run._
+### Deployed on testnets
+
+| Contract | Chain | Address |
+|---|---|---|
+| PaymentAutopilot (reactive) | Reactive Lasna | [0x8dD33Ac4736467c17D42aD9D01e58af397aF9915](https://lasna.reactscan.net/address/0x8dD33Ac4736467c17D42aD9D01e58af397aF9915) |
+| SiteJournal (origin) | Base Sepolia | [0x1CC213A32204Bd9b39FfCd376e30b3A29ebfaa81](https://sepolia.basescan.org/address/0x1CC213A32204Bd9b39FfCd376e30b3A29ebfaa81) |
+| EscrowVault (origin + destination) | Base Sepolia | [0xaA91e4932eD9A57C99a7495641D84a7eE97adCb9](https://sepolia.basescan.org/address/0xaA91e4932eD9A57C99a7495641D84a7eE97adCb9) |
+| AutopilotGateway (callback) | Base Sepolia | [0x9DD2Ecd0a65EDf876B62ad5027759DbC1E2b51E1](https://sepolia.basescan.org/address/0x9DD2Ecd0a65EDf876B62ad5027759DbC1E2b51E1) |
+
+### One loop of each kind
+
+| Origin event | Reactive tx (Reactive Lasna) | Callback tx (Base Sepolia) | Result |
+|---|---|---|---|
+| StageConfirmed [0xa4031aec…](https://sepolia.basescan.org/tx/0xa4031aec724a2bbaaaa3a20e186e464b8c8d8a86205328d68de0d4a9aa362050) | [0xb538c35c…](https://lasna.reactscan.net/tx/0xb538c35c076007adc899c7e8f0313a6bc4536e7bace1f191e138ebc709ba50e2) | [0x58400c3f…](https://sepolia.basescan.org/tx/0x58400c3f9d8bc7b3c04ffc6570b16d50b0367d902b294aa9985c05ca12e8e6c2) | `release` → StagePaid |
+| Cron tick [0xab16379f…](https://lasna.reactscan.net/tx/0xab16379faf3e784a58a100dfbef19b19909c3578f732bf39927d3ee1ff7e5502) | [0x698ad08d…](https://lasna.reactscan.net/tx/0x698ad08db8e7c2bf516283c8cff86dc7002725a3764ba220f37a45aa261e1855) | [0xe7df48cd…](https://sepolia.basescan.org/tx/0xe7df48cdb14b11b78cc6cc040f92574b307ce28ce49347daf5fd8b314f862e7f) | `flagOverdue` → StageOverdue |
+| Cron tick [0x91fceb86…](https://lasna.reactscan.net/tx/0x91fceb8666ae621fb1e5a4f7188662640dce9370864e9e3628513d3a332fa400) | [0xeb2510d4…](https://lasna.reactscan.net/tx/0xeb2510d42aa964857816047c63dc2e4b576eaf959ab4d8f4cdd930cb45bcf914) | [0xdcbd62f3…](https://sepolia.basescan.org/tx/0xdcbd62f3ce84fa0527674f35046e9b995bfbf338dce821372163acf7a0e32f45) | `cancel` → PlanCancelled |
+| DisputeOpened [0xc3b3b3ff…](https://sepolia.basescan.org/tx/0xc3b3b3ff30daa54e59a3f2519dde52a8de10283d9e304e4d3c58b40a126e0c47) | [0x253d3945…](https://lasna.reactscan.net/tx/0x253d394500cb78106857f3f17f5601846414da7f28347ba9d67a8173fdc5c199) | [0x382c38f4…](https://sepolia.basescan.org/tx/0x382c38f42ab4099ec513549c97434615d7a9480095d5fe246f0e46ccd96ada13) | `setFrozen` → FrozenChanged |
+| DisputeResolved [0x77ef437c…](https://sepolia.basescan.org/tx/0x77ef437c3eeba807d7c6271c77e9bcfe722903f6791759ab50531d4dad308e6c) | [0x03375096…](https://lasna.reactscan.net/tx/0x03375096101c05e5b3097ec2e70b7d9794a77078621d09a97b6678d3e8714c28) | [0x5e11fa82…](https://sepolia.basescan.org/tx/0x5e11fa82aa9799444481d1ea669693583b238961fd3c92a9208672329172e603) | `setFrozen` → FrozenChanged |
+| DisputeResolved [0x77ef437c…](https://sepolia.basescan.org/tx/0x77ef437c3eeba807d7c6271c77e9bcfe722903f6791759ab50531d4dad308e6c) | [0x03375096…](https://lasna.reactscan.net/tx/0x03375096101c05e5b3097ec2e70b7d9794a77078621d09a97b6678d3e8714c28) | [0x8c154b45…](https://sepolia.basescan.org/tx/0x8c154b45812cae9aa8311be436751a948d385451503e77a6de0ab5388d814c3e) | `release` → StagePaid |
+| HandoverSigned [0x543da450…](https://sepolia.basescan.org/tx/0x543da450be1acabd240cc9df8855aa31f2ac2a0acbe206f2af15d1cfb9b64c0b) | [0x63dd4401…](https://lasna.reactscan.net/tx/0x63dd44010ebc2c7676f42b5acf13ca4c3d8d3a62df6bc97bdbf1e20164827d33) | [0x470a10d3…](https://sepolia.basescan.org/tx/0x470a10d3e3e09aed61f1d05430a45b17bf7c5776299430853625ac4f2ee1b1b6) | `startWarranty` → WarrantyStarted |
+| Cron tick [0x4f528bdf…](https://lasna.reactscan.net/tx/0x4f528bdfbd92e553ad8d20c7c0414913012a2f8c6cd5725884e45233c6191def) | [0x6f27f5c3…](https://lasna.reactscan.net/tx/0x6f27f5c342cbeae4db82e515f607b270405c9b90825ad6fc2076adc346cda5a9) | [0x89327ddc…](https://sepolia.basescan.org/tx/0x89327ddccd930b1be3f23d02c97513af9cea35d4b86d11420e1972c55da468a6) | `releaseRetention` → RetentionReleased |
+
+All 22 reactive transactions and 9 full loops: [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md).
 <!-- DEPLOYMENT:END -->
 
 ## Why I built it

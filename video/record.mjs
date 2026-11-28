@@ -31,6 +31,8 @@ const payLoop = releaseLoops[1] ?? releaseLoops[0];
 const evidenceDir = path.join(ROOT, "inspector", "evidence");
 const evidence = fs.readdirSync(evidenceDir).filter((f) => f.startsWith(`${network}-plan${planA}-`)).map((f) => JSON.parse(fs.readFileSync(path.join(evidenceDir, f), "utf8")));
 
+const VIDEO_EXPLORER = { 84532: "https://base-sepolia.blockscout.com", 11155111: "https://eth-sepolia.blockscout.com" };
+
 const browser = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } : undefined });
 const tmp = fs.mkdtempSync(path.join(ROOT, "video", ".rec-"));
 const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: tmp, size: { width: 1920, height: 1080 } } });
@@ -62,9 +64,12 @@ async function zoom() {
   await page.evaluate((z) => { document.documentElement.style.zoom = z; }, ZOOM).catch(() => {});
 }
 
-async function go(url, settle = 1.5) {
-  await page.goto(url, { waitUntil: "networkidle", timeout: 90000 }).catch(() => {});
+async function go(url, settle = 1.5, waitText = null) {
+  // Block explorers keep the network busy, so for them "load" plus the settle time is enough.
+  const local = url.startsWith("http://localhost") || url.startsWith("file:");
+  await page.goto(url, { waitUntil: local ? "networkidle" : "load", timeout: local ? 90000 : 45000 }).catch(() => {});
   await zoom();
+  if (waitText) await page.waitForFunction((t) => document.body && document.body.innerText.includes(t), waitText, { timeout: 30000 }).catch(() => {});
   await wait(settle);
 }
 
@@ -129,16 +134,26 @@ if (payLoop && dep.chains.reactive.explorer) {
   await caption("The reactive transaction on Reactive Lasna: the supervisor's late sign-off came in, the payout was ordered with the penalty.");
   await wait(8);
   const cb = payLoop.callbacks.find((c) => c.fn === "release" && c.tx);
-  await go(`${dep.chains.vault.explorer}/tx/${cb.tx}`, 3);
-  await caption("And the callback it caused on Base Sepolia: the gateway paid the contractor and returned the penalty to the homeowner.");
-  await wait(8);
+  // Basescan shows a bot check to headless browsers; Blockscout shows the same transaction without one.
+  const vaultExplorer = VIDEO_EXPLORER[dep.chains.vault.chainId] ?? dep.chains.vault.explorer;
+  await go(`${vaultExplorer}/tx/${cb.tx}`, 1.5, "Success");
+  await caption("And the callback it caused on Base Sepolia: the callback proxy delivered it to the gateway, and the vault paid the contractor.");
+  await wait(5);
+  if (VIDEO_EXPLORER[dep.chains.vault.chainId]) {
+    await go(`${vaultExplorer}/tx/${cb.tx}?tab=internal`, 1, "Delegate call");
+    await page.mouse.wheel(0, 260);
+    await wait(1);
+    await caption("The money moved inside that callback: the payout to the contractor and the late penalty back to the homeowner.");
+    await wait(6);
+  }
 }
 
 // 6. AI
 const wrong = evidence.find((e) => !e.approved);
 const right = evidence.filter((e) => e.approved).at(-1);
 if (wrong && right) {
-  const img = (url) => `${APP.split("?")[0]}photos/${url.split("/").pop()}`;
+  // Embedded, so the slide does not depend on where the photos are hosted.
+  const img = (url) => `data:image/jpeg;base64,${fs.readFileSync(path.join(ROOT, "web", "photos", url.split("/").pop())).toString("base64")}`;
   await page.setContent(`<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet"><style>
     body{margin:0;background:#eef1ee;color:#1c2933;font-family:Archivo,sans-serif;padding:36px 56px}
     h1{font-size:36px;margin:0 0 6px;font-variation-settings:"wdth" 125}p{margin:0 0 22px;font-size:19px;color:#44535d}

@@ -1,0 +1,47 @@
+{
+  "network": "testnet",
+  "deployedAt": "2026-11-28T06:55:08.430Z",
+  "deployer": "0xb7FAA111DF3315D7d9f84e2572497F76a677BfEB",
+  "chains": {
+    "reactive": {
+      "name": "Reactive Lasna",
+      "chainId": 5318007,
+      "rpc": "https://lasna-rpc.rnk.dev/",
+      "explorer": "https://lasna.reactscan.net"
+    },
+    "journal": {
+      "name": "Base Sepolia",
+      "chainId": 84532,
+      "rpc": "https://base-sepolia-rpc.publicnode.com",
+      "explorer": "https://sepolia.basescan.org",
+      "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585"
+    },
+    "vault": {
+      "name": "Base Sepolia",
+      "chainId": 84532,
+      "rpc": "https://base-sepolia-rpc.publicnode.com",
+      "explorer": "https://sepolia.basescan.org",
+      "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585"
+    }
+  },
+  "cronTopic": "0x04463f7c1651e6b9774d7f85c85bb94654e3c46ca79b0c16fb16d4183307b687",
+  "inspector": "0xc68dF2085d9adAd54766C59069c0b5E795102027",
+  "contracts": {
+    "journal": "0x1CC213A32204Bd9b39FfCd376e30b3A29ebfaa81",
+    "autopilot": "0x8dD33Ac4736467c17D42aD9D01e58af397aF9915",
+    "vault": "0xaA91e4932eD9A57C99a7495641D84a7eE97adCb9",
+    "gateway": "0x9DD2Ecd0a65EDf876B62ad5027759DbC1E2b51E1"
+  },
+  "fromBlocks": {
+    "journal": 64635096,
+    "reactive": 9437557,
+    "vault": 64635151
+  },
+  "deployTxs": {
+    "journal": "0xb849aa90bb3a8ae6f0275c8b422abd7323e65a45531d22d1aee2831d0fef14e0",
+    "autopilot": "0x363cabbc67193bd95a08283eb0aed27f68426dfa15e71a8d6c63edbbde5f2583",
+    "vault": "0xcd4d567aa3f44346463eb3a8c4ea3217ed60c30ffa98ea3f1c61b18ed6aab4cd",
+    "setTargets": "0xaf63bb8bf7c73fbdf75ec4be793544cebabe5afccf580dcf17243f8eed7e01b6"
+  },
+  "featuredPlan": "1"
+}

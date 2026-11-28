@@ -19,7 +19,7 @@ export const CRON = {
 const BASE_SEPOLIA = {
   name: "Base Sepolia",
   chainId: 84532,
-  rpc: process.env.BASE_SEPOLIA_RPC || "https://sepolia.base.org",
+  rpc: process.env.BASE_SEPOLIA_RPC || "https://base-sepolia-rpc.publicnode.com" /* sepolia.base.org caps eth_getLogs at 200 blocks */,
   explorer: "https://sepolia.basescan.org",
   callbackProxy: "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
 };
@@ -101,7 +101,18 @@ export function wallet(name, provider, { create = false } = {}) {
 const providers = new Map();
 export function provider(chain) {
   if (!providers.has(chain.rpc)) {
-    providers.set(chain.rpc, new ethers.JsonRpcProvider(chain.rpc, chain.chainId, { staticNetwork: true }));
+    const p = new ethers.JsonRpcProvider(chain.rpc, chain.chainId, { staticNetwork: true });
+    // Reactive Lasna answers eth_maxPriorityFeePerGas with 0 but rejects a zero tip
+    // ("gas tip cap 0, minimum needed 1"), so every send gets a tip of at least 1 gwei.
+    const feeData = p.getFeeData.bind(p);
+    p.getFeeData = async () => {
+      const f = await feeData();
+      if (f.maxFeePerGas === null) return f;
+      const tip = f.maxPriorityFeePerGas && f.maxPriorityFeePerGas > 0n ? f.maxPriorityFeePerGas : 1_000_000_000n;
+      const maxFee = f.maxFeePerGas > tip ? f.maxFeePerGas : f.maxFeePerGas + tip;
+      return new ethers.FeeData(f.gasPrice, maxFee, tip);
+    };
+    providers.set(chain.rpc, p);
   }
   return providers.get(chain.rpc);
 }

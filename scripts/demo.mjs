@@ -36,12 +36,22 @@ const journalAs = (w) => new ethers.Contract(d.contracts.journal, journalAbi, w)
 const vault = new ethers.Contract(d.contracts.vault, vaultAbi, provider(V));
 const autopilot = new ethers.Contract(d.contracts.autopilot, autopilotAbi, provider(R));
 
+// --resume continues an interrupted run with the same plans (steps already noted are skipped).
+const RESUME = process.argv.includes("--resume");
+const demoFile = path.join(ROOT, "deployments", `${network}-demo.json`);
+const prev = RESUME && fs.existsSync(demoFile) ? JSON.parse(fs.readFileSync(demoFile, "utf8")) : null;
 const run = {
   network,
   startedAt: new Date().toISOString(),
   roles: Object.fromEntries(Object.entries(roles).map(([k, w]) => [k, w.address])),
   steps: [],
 };
+if (prev) {
+  run.startedAt = prev.startedAt;
+  run.steps = prev.steps;
+}
+const noted = (step, plan, stage) =>
+  run.steps.some((s) => s.step === step && (plan === undefined || s.plan === plan.toString()) && (stage === undefined || s.stage === stage));
 function note(step, extra = {}) {
   run.steps.push({ step, at: new Date().toISOString(), ...extra });
   fs.writeFileSync(path.join(ROOT, "deployments", `${network}-demo.json`), JSON.stringify(run, null, 2) + "\n");
@@ -136,7 +146,7 @@ async function createPlan(templateId, rules, name) {
 
 async function main() {
   log(`demo on ${network}`);
-  await fundRoles();
+  if (!prev) await fundRoles();
 
   let inspector;
   if (!process.argv.includes("--no-inspector")) {
@@ -144,7 +154,8 @@ async function main() {
   }
 
   const now = BigInt((await provider(V).getBlock("latest")).timestamp);
-  const A = await createPlan("interior", buildRules(TEMPLATES.interior, {
+  const made = run.steps.filter((s) => s.step === "createPlan").map((s) => BigInt(s.plan));
+  const A = prev && made[0] !== undefined ? made[0] : await createPlan("interior", buildRules(TEMPLATES.interior, {
     contractor: roles.contractor.address,
     supervisor: roles.supervisor.address,
     aiInspector: roles.inspector.address,
@@ -159,7 +170,7 @@ async function main() {
   d.featuredPlan = A.toString(); // the web app opens this plan first
   saveDeployment(network, d);
   writeWebConfig(network, d);
-  const B = await createPlan("single", buildRules(TEMPLATES.single, {
+  const B = prev && made[1] !== undefined ? made[1] : await createPlan("single", buildRules(TEMPLATES.single, {
     contractor: roles.contractor.address,
     supervisor: roles.supervisor.address,
     totalWei: ethers.parseEther("0.0005"),
@@ -175,10 +186,12 @@ async function main() {
   const supervisorJ = journalAs(roles.supervisor);
   const homeownerJ = journalAs(roles.homeowner);
   const ask = async (stage, file, label) => {
+    if (noted(`inspection ${label}`)) return log(`   (resume) inspection ${label} already sent`);
     const rc = await send(`requestInspection A/${stage} (${file})`, J, contractorJ.requestInspection(A, stage, PHOTO_BASE + file, photoHash(file)));
     note(`inspection ${label}`, { plan: A.toString(), stage, tx: rc.hash });
   };
   const signOff = async (plan, stage) => {
+    if (noted("confirmStage", plan, stage)) return log(`   (resume) sign-off ${plan}/${stage} already sent`);
     const rc = await send(`confirmStage ${plan}/${stage}`, J, supervisorJ.confirmStage(plan, stage, ethers.ZeroHash, "signed off on site"));
     note("confirmStage", { plan: plan.toString(), stage, tx: rc.hash });
   };
@@ -207,8 +220,10 @@ async function main() {
 
   // Stage 2: dispute freezes everything; AI rejects a wrong photo; resolve -> paid
   log("— stage 2: dispute, wrong photo, right photo, resolution");
+  if (!noted("openDispute")) {
   const rcD = await send("openDispute A", J, homeownerJ.openDispute(A, "cracks in the screed edge"));
   note("openDispute", { plan: A.toString(), tx: rcD.hash });
+  }
   await waitVault("FrozenChanged", A, (e) => e.args.frozen === true);
   await ask(2, "wiring-rough-in.jpg", "stage2-wrong");
   await waitDecision(A, "AI_REJECTED", 2);
@@ -218,8 +233,10 @@ async function main() {
   await waitDecision(A, "STAGE_APPROVED", 2);
   log("   approved, but frozen: nothing is paid");
   await sleep(10_000);
+  if (!noted("resolveDispute")) {
   const rcR = await send("resolveDispute A", J, supervisorJ.resolveDispute(A, "edge repaired, checked on site"));
   note("resolveDispute", { plan: A.toString(), tx: rcR.hash });
+  }
   await waitVault("FrozenChanged", A, (e) => e.args.frozen === false);
   await waitVault("StagePaid", A, (e) => e.args.stage === 2n);
 

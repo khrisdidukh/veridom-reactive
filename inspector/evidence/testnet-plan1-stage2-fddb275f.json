@@ -1,0 +1,45 @@
+{
+  "planId": "1",
+  "stage": 2,
+  "stageTitle": "Screed poured",
+  "expected": "a photo of wet grey liquid screed being poured over a floor",
+  "photoUrl": "https://khrisdidukh.github.io/veridom-reactive/photos/screed.jpg",
+  "photoHash": "0x1a240bf0428bdc97bed8e88f5137294c804a6444de9c03585118dc05a0b2fb7c",
+  "requestTx": "0xfddb275f3817ef4fc00ad9085055ebb39f325db0b33f158a7b7ec907432f711d",
+  "model": "Xenova/clip-vit-base-patch32",
+  "approved": true,
+  "confidenceBps": 9661,
+  "best": "a photo of wet grey liquid screed being poured over a floor",
+  "scores": [
+    {
+      "label": "a photo of wet grey liquid screed being poured over a floor",
+      "score": 0.9661
+    },
+    {
+      "label": "a photo of white underfloor heating pipes laid in loops on black floor panels",
+      "score": 0.0303
+    },
+    {
+      "label": "a photo of electrical cables being installed inside open walls",
+      "score": 0.0033
+    },
+    {
+      "label": "a photo of an empty building plot with grass",
+      "score": 0.0001
+    },
+    {
+      "label": "a photo of a finished furnished living room",
+      "score": 0.0001
+    },
+    {
+      "label": "a screenshot or a photo of a document",
+      "score": 0
+    },
+    {
+      "label": "a selfie of a person",
+      "score": 0
+    }
+  ],
+  "inspector": "0xc68dF2085d9adAd54766C59069c0b5E795102027",
+  "at": "2026-11-28T07:05:06.185Z"
+}

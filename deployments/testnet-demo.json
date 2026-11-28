@@ -1,0 +1,89 @@
+{
+  "network": "testnet",
+  "startedAt": "2026-11-28T06:55:08.748Z",
+  "roles": {
+    "homeowner": "0xd1915Ef01Ea6Cac7F991Bb08d939e3cCc449499C",
+    "contractor": "0x0c9cD43DDBA3331b2Aa9b0ad9A1FF314002f66FB",
+    "supervisor": "0x4F09Bd9A4863a8AaEbCA4a65870eF74519F5203A",
+    "inspector": "0xc68dF2085d9adAd54766C59069c0b5E795102027"
+  },
+  "steps": [
+    {
+      "step": "createPlan",
+      "at": "2026-11-28T06:55:28.833Z",
+      "plan": "1",
+      "tx": "0xa0a15a99e465f42ca1be73daca8e199e5a25dbe404a69efb7717372f66b55d9b"
+    },
+    {
+      "step": "createPlan",
+      "at": "2026-11-28T06:55:30.373Z",
+      "plan": "2",
+      "tx": "0x1d5217fdd5ee499500304cc802a53bea3321c09a55c9d3144a4e185bad6e4883"
+    },
+    {
+      "step": "inspection stage0",
+      "at": "2026-11-28T06:55:36.990Z",
+      "plan": "1",
+      "stage": 0,
+      "tx": "0xaeae07b9c0f8b91575cfeacc6a2ab7fc8ea9f4fe14161dab118d110b34389722"
+    },
+    {
+      "step": "confirmStage",
+      "at": "2026-11-28T06:57:19.802Z",
+      "plan": "1",
+      "stage": 0,
+      "tx": "0xa4031aec724a2bbaaaa3a20e186e464b8c8d8a86205328d68de0d4a9aa362050"
+    },
+    {
+      "step": "inspection stage1",
+      "at": "2026-11-28T06:57:24.384Z",
+      "plan": "1",
+      "stage": 1,
+      "tx": "0x4e7c73e4cdbfd2e7b3b165835503867654941647c9668413be4fd62d120c83a2"
+    },
+    {
+      "step": "confirmStage",
+      "at": "2026-11-28T07:04:52.440Z",
+      "plan": "1",
+      "stage": 1,
+      "tx": "0xec04262e5fad02fd30fd2a790e132d38e3fb19c9b5326c34a7a9b391d0c6131b"
+    },
+    {
+      "step": "openDispute",
+      "at": "2026-11-28T07:04:57.249Z",
+      "plan": "1",
+      "tx": "0xc3b3b3ff30daa54e59a3f2519dde52a8de10283d9e304e4d3c58b40a126e0c47"
+    },
+    {
+      "step": "inspection stage2-wrong",
+      "at": "2026-11-28T07:05:02.149Z",
+      "plan": "1",
+      "stage": 2,
+      "tx": "0xc537c6207b7115f80a4be10250d807f1b939609cfd7e24271dc2c3b91a7878ad"
+    },
+    {
+      "step": "inspection stage2-right",
+      "at": "2026-11-28T07:05:07.643Z",
+      "plan": "1",
+      "stage": 2,
+      "tx": "0xfddb275f3817ef4fc00ad9085055ebb39f325db0b33f158a7b7ec907432f711d"
+    },
+    {
+      "step": "confirmStage",
+      "at": "2026-11-28T07:05:32.482Z",
+      "plan": "1",
+      "stage": 2,
+      "tx": "0x63a8b8756b6d1be3dbef62fcfe9a8b73c0e44952a0ad169c699e6c0d9e7080f2"
+    },
+    {
+      "step": "resolveDispute",
+      "at": "2026-11-28T07:05:47.946Z",
+      "plan": "1",
+      "tx": "0x77ef437c3eeba807d7c6271c77e9bcfe722903f6791759ab50531d4dad308e6c"
+    },
+    {
+      "step": "done",
+      "at": "2026-11-28T07:08:00.386Z"
+    }
+  ]
+}

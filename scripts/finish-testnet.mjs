@@ -31,7 +31,8 @@ async function main() {
   const NEED_LASNA = E("3.6");
   const GAS_RESERVE = E("0.0005");
   const BRIDGE_MARGIN = E("0.0005");
-  if (lasna < NEED_LASNA) {
+  const deployed = fs.existsSync(deploymentPath("testnet")); // funding is only needed before the deploy
+  if (!deployed && lasna < NEED_LASNA) {
     const baseShort = base < NEED_BASE ? NEED_BASE - base + BRIDGE_MARGIN : 0n; // what the bridge will need later
     const spareSep = sep > baseShort + GAS_RESERVE ? sep - baseShort - GAS_RESERVE : 0n;
     const spareBase = base > NEED_BASE + GAS_RESERVE ? base - NEED_BASE - GAS_RESERVE : 0n;
@@ -45,7 +46,7 @@ async function main() {
     run(["scripts/fund.mjs", "--react", ethers.formatEther(value), "--from", from]);
   }
   [lasna, base, sep] = await Promise.all([bal(LASNA), bal(BASE), bal(SEPOLIA)]);
-  if (base < NEED_BASE) {
+  if (!deployed && base < NEED_BASE) {
     const want = NEED_BASE - base + BRIDGE_MARGIN;
     if (sep < want + E("0.0002")) throw new Error(`Base Sepolia needs ${ethers.formatEther(want)} more ETH and Ethereum Sepolia has too little to bridge it; send it to ${me}`);
     run(["scripts/fund.mjs", "--bridge", ethers.formatEther(want)]);
@@ -54,11 +55,13 @@ async function main() {
   log(`funded: Lasna ${ethers.formatEther(lasna)} lREACT | Base Sepolia ${ethers.formatEther(base)}`);
 
   // 2. Deploy (once)
-  // The autopilot gets everything on Lasna except ~0.6 lREACT for the deploy and setTargets transactions.
+  // The autopilot gets everything on Lasna except 1 lREACT for the deploy and setTargets transactions:
+  // the deploy uses ~3.7M gas and Lasna quotes maxFeePerGas at 2x the gas price, so the wallet must hold
+  // value + 3.7M x 200 gwei (≈ 0.75 lREACT) even though only about half of that is spent.
   if (!fs.existsSync(deploymentPath("testnet"))) {
-    let fund = lasna - E("0.6");
+    let fund = lasna - E("1");
     if (fund > E("8")) fund = E("8");
-    if (fund < E("3")) throw new Error(`only ${ethers.formatEther(lasna)} lREACT on Lasna; need at least 3.6`);
+    if (fund < E("2.6")) throw new Error(`only ${ethers.formatEther(lasna)} lREACT on Lasna; need at least 3.6`);
     run(["scripts/deploy.mjs", "--network", "testnet", "--fund", ethers.formatEther(fund)]);
   }
 

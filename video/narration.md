@@ -1,7 +1,7 @@
-# Narration script (optional voice-over, about 2 minutes 15 seconds)
+# Narration script (optional voice-over, about 2 minutes 50 seconds)
 
 The video already carries burned-in captions, so it works silently. If you record a voice-over, read
-one block per scene; the timings match `video/record.mjs`.
+one block per scene; the blocks follow the order of `video/record.mjs` (timings are approximate: the explorer pages load at their own pace).
 
 **0:00 – Title (6 s)**
 Veridom Autopilot: construction payments that run themselves.
@@ -29,7 +29,8 @@ ticks all go through the same reactive contract.
 
 **1:16 – On the explorers (16 s)**
 Here is the reactive transaction on Reactive Lasna that ordered the late payout with its penalty,
-and here is the callback it caused on Base Sepolia, which paid the contractor.
+and here is the callback it caused on Base Sepolia: the callback proxy delivered it to the gateway,
+and inside that one transaction the vault paid the contractor and sent the penalty back to me.
 
 **1:32 – AI (11 s)**
 The AI inspector runs CLIP on the contractor's site photo. A wrong photo is rejected; the right one
