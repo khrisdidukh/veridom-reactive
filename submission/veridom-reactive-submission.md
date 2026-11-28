@@ -20,7 +20,7 @@ Construction payments that run themselves. A homeowner sets the rules once; a re
 ## Links
 - GitHub: https://github.com/khrisdidukh/veridom-reactive
 - Live app: https://khrisdidukh.github.io/veridom-reactive/
-- Demo video (under 3 minutes): (pending: YouTube link, added after upload)
+- Demo video (under 3 minutes): https://youtu.be/x1Lf3ciXLNE
 - Every loop with explorer links: https://github.com/khrisdidukh/veridom-reactive/blob/main/docs/TRANSACTIONS.md
 - Parent product: https://veridom.space
 
